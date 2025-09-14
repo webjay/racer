@@ -1,4 +1,28 @@
 {
   "configVersion": 0,
-  "apple": {}
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "racer 8x",
+        "subtitle": "80s top-down arcade driving",
+        "description": "Dodge oncoming cars on a striped two-lane road in a fast, 80s-styled arcade rush. Steer with arrows or touch. Drift too far into the grass and you’ll crash. The farther forward you hold your line, the higher your score when you thread past traffic. Cars speed up over time (still human-doable) and each pass adds pressure. Race your own previous run and try to beat your ghost.\n\nFeatures:\n- Arrow keys or touch controls\n- Off-road crash if you stray into the grass\n- Random oncoming traffic with distinct car colors\n- Higher points the farther forward you are when passing\n- Difficulty ramps up over time\n- Optional “race your last run” ghost\n\nPure CSS visuals with a retro feel.",
+        "promoText": "Hold the line, dodge traffic, and beat your own ghost — pure 80s arcade energy.",
+        "releaseNotes": "Initial release with retro visuals, touch/keyboard steering, scoring by pass position, and ghost replays.",
+        "keywords": [
+          "racing",
+          "retro",
+          "80s",
+          "arcade",
+          "pixel",
+          "car",
+          "driver",
+          "endless",
+          "high score",
+          "ghost",
+          "top down"
+        ],
+        "privacyPolicyUrl": "https://racer.expo.app/privacy"
+      }
+    }
+  }
 }

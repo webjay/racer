@@ -3,6 +3,7 @@
     "name": "racer",
     "slug": "racer",
     "scheme": "racer8x",
+    "owner": "loveboat",
     "version": "1.0.0",
     "icon": "assets/racer.png",
     "splash": {
@@ -36,7 +37,8 @@
           "image": "assets/racer.png",
           "resizeMode": "contain"
         }
-      ]
+      ],
+      "expo-font"
     ],
     "experiments": {
       "tsconfigPaths": true
@@ -46,7 +48,6 @@
       "eas": {
         "projectId": "5bd62fd5-965b-477f-ab4e-d2b54f7cf917"
       }
-    },
-    "owner": "loveboat"
+    }
   }
 }

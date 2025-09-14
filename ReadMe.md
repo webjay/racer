@@ -1,9 +1,12 @@
 # racer
 
-## Preheat 🏁
+## Preheat 🏎️
 
     nvm use
     npm install
+
+## Start 🏁
+
     npm start
 
 ## App Store
