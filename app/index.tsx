@@ -1,12 +1,11 @@
-import { useCallback, useMemo } from "react";
-import { View, StyleSheet } from "react-native";
+import { useCallback, useMemo, useRef } from "react";
+import { View, StyleSheet, Platform } from "react-native";
 import PixelCar from "../src/components/PixelF1";
 import GhostCar from "../src/components/GhostCar";
 import Road from "../src/components/Road";
 import Hud from "../src/components/Hud";
 import PauseOverlay from "../src/components/PauseOverlay";
 import PauseButton from "../src/components/PauseButton";
-import TouchControls from "../src/components/TouchControls";
 import { gameStyles } from "../src/styles/gameStyles";
 import { PLAYER_H, TOUCH_ZONE_H } from "../src/lib/constants";
 import { useGame } from "../src/hooks/useGame";
@@ -20,21 +19,12 @@ export default function IndexScreen() {
     time,
     player,
     cars,
-    input,
     running,
     setRunning,
     reset,
     alive,
+    road,
   } = useGame();
-
-  const onLeftDown = useCallback(() => (input.current.left = true), [input]);
-  const onLeftUp = useCallback(() => (input.current.left = false), [input]);
-  const onRightDown = useCallback(() => (input.current.right = true), [input]);
-  const onRightUp = useCallback(() => (input.current.right = false), [input]);
-  const onUpDown = useCallback(() => (input.current.up = true), [input]);
-  const onUpUp = useCallback(() => (input.current.up = false), [input]);
-  const onDownDown = useCallback(() => (input.current.down = true), [input]);
-  const onDownUp = useCallback(() => (input.current.down = false), [input]);
 
   // Ghosts disabled for now
   const prevGhost: { t: number; x: number }[] = [];
@@ -56,6 +46,43 @@ export default function IndexScreen() {
     }
   }, [alive, reset, setRunning]);
   const onTogglePause = useCallback(() => setRunning((r) => !r), [setRunning]);
+
+  const dragOffset = useRef({ x: 0, y: 0, active: false });
+  const clamp = (v: number, a: number, b: number) =>
+    Math.max(a, Math.min(b, v));
+
+  const onDragStart = useCallback(
+    (pageX: number, pageY: number) => {
+      const px = player.current.x || (size.w > 0 ? size.w / 2 : 0);
+      const py =
+        player.current.y ||
+        (size.h > 0 ? Math.max(10, size.h - PLAYER_H - TOUCH_ZONE_H - 12) : 0);
+      dragOffset.current.x = px - pageX;
+      dragOffset.current.y = py - pageY;
+      dragOffset.current.active = true;
+    },
+    [player, size.h, size.w]
+  );
+
+  const onDragMove = useCallback(
+    (pageX: number, pageY: number) => {
+      if (!dragOffset.current.active) return;
+      const minY = 10;
+      const maxY = Math.max(minY + 10, size.h - PLAYER_H - TOUCH_ZONE_H - 12);
+      const minX = road.left + player.current.w / 2 - 6;
+      const maxX = road.right - player.current.w / 2 + 6;
+
+      const nextX = clamp(pageX + dragOffset.current.x, minX, maxX);
+      const nextY = clamp(pageY + dragOffset.current.y, minY, maxY);
+      player.current.x = nextX;
+      player.current.y = nextY;
+    },
+    [player, road.left, road.right, size.h]
+  );
+
+  const onDragEnd = useCallback(() => {
+    dragOffset.current.active = false;
+  }, []);
 
   return (
     <View
@@ -111,23 +138,56 @@ export default function IndexScreen() {
         );
       })()}
 
+      {(() => {
+        if (Platform.OS === "web") return null;
+        if (!running) return null;
+
+        const minY = 10;
+        const fallbackY =
+          size.h > 0
+            ? Math.max(minY, size.h - PLAYER_H - TOUCH_ZONE_H - 12)
+            : player.current.y;
+        const px = player.current.x > 0 ? player.current.x : size.w / 2;
+        const py = player.current.y > 0 ? player.current.y : fallbackY;
+
+        // Asymmetric hitbox: wider and significantly larger below the car
+        const hitScaleX = 2; // horizontal scale relative to car width
+        const aboveScaleY = 0.7; // portion above the car height
+        const belowScaleY = 1.7; // portion below the car height (larger)
+        const hw = player.current.w * hitScaleX;
+        const hitAbove = player.current.h * aboveScaleY;
+        const hitBelow = player.current.h * belowScaleY;
+
+        return (
+          <View
+            style={{
+              position: "absolute",
+              left: px - hw / 2,
+              top: py - hitAbove,
+              width: hw,
+              height: hitAbove + hitBelow,
+              backgroundColor: "transparent",
+            }}
+            onTouchStart={(e) => {
+              const t = e.nativeEvent.touches?.[0];
+              if (!t) return;
+              onDragStart(t.pageX, t.pageY);
+            }}
+            onTouchMove={(e) => {
+              const t = e.nativeEvent.touches?.[0];
+              if (!t) return;
+              onDragMove(t.pageX, t.pageY);
+            }}
+            onTouchEnd={onDragEnd}
+          />
+        );
+      })()}
+
       <Hud score={score} best={best} />
 
       <View style={styles.controls}>
         <PauseButton running={running} onToggle={onTogglePause} />
       </View>
-
-      <TouchControls
-        enabled={running}
-        onLeftDown={onLeftDown}
-        onLeftUp={onLeftUp}
-        onRightDown={onRightDown}
-        onRightUp={onRightUp}
-        onUpDown={onUpDown}
-        onUpUp={onUpUp}
-        onDownDown={onDownDown}
-        onDownUp={onDownUp}
-      />
 
       <PauseOverlay
         visible={showOverlay}
