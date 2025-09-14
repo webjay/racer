@@ -29,7 +29,12 @@
       "favicon": "assets/racer.png"
     },
     "plugins": [
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "origin": "https://racer.expo.app"
+        }
+      ],
       [
         "expo-splash-screen",
         {
