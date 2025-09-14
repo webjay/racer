@@ -1,0 +1,20 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "plugins": [
+      {
+        "name": "@react-native/typescript-plugin"
+      }
+    ]
+  },
+  "include": [
+    "app",
+    "**/*.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "build"
+  ]
+}
