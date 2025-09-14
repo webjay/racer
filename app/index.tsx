@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef } from "react";
-import { View, StyleSheet, Platform } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import PixelCar from "../src/components/PixelF1";
 import GhostCar from "../src/components/GhostCar";
 import Road from "../src/components/Road";
@@ -139,7 +140,6 @@ export default function IndexScreen() {
       })()}
 
       {(() => {
-        if (Platform.OS === "web") return null;
         if (!running) return null;
 
         const minY = 10;
@@ -179,15 +179,16 @@ export default function IndexScreen() {
               onDragMove(t.pageX, t.pageY);
             }}
             onTouchEnd={onDragEnd}
+            onTouchCancel={onDragEnd}
           />
         );
       })()}
 
       <Hud score={score} best={best} />
 
-      <View style={styles.controls}>
+      <SafeAreaView style={styles.controls} pointerEvents="box-none">
         <PauseButton running={running} onToggle={onTogglePause} />
-      </View>
+      </SafeAreaView>
 
       <PauseOverlay
         visible={showOverlay}
@@ -202,8 +203,10 @@ export default function IndexScreen() {
 const styles = StyleSheet.create({
   controls: {
     position: "absolute",
-    top: 8,
-    right: 8,
+    top: 0,
+    right: 0,
+    paddingTop: 8,
+    paddingRight: 8,
     flexDirection: "row",
   },
 });
