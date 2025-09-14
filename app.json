@@ -4,14 +4,14 @@
     "slug": "racer",
     "scheme": "racer8x",
     "version": "1.0.0",
-    "icon": "assets/icon.png",
+    "icon": "assets/racer.png",
     "splash": {
-      "image": "./assets/splash.png",
+      "image": "assets/racer.png",
       "resizeMode": "contain",
       "backgroundColor": "#000000"
     },
     "ios": {
-      "icon": "assets/icon.png",
+      "icon": "assets/racer.png",
       "supportsTablet": true,
       "bundleIdentifier": "loveboat.racer8x",
       "infoPlist": {
@@ -19,18 +19,13 @@
       }
     },
     "android": {
-      "icon": "./assets/icon.png",
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/icon-android.png",
-        "monochromeImage": "./assets/icon-android.png",
-        "backgroundColor": "#000000"
-      },
+      "icon": "assets/racer.png",
       "edgeToEdgeEnabled": true,
       "package": "loveboat.racer8x",
       "permissions": []
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "assets/racer.png"
     },
     "plugins": [
       "expo-router",
@@ -38,7 +33,7 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#000000",
-          "image": "./assets/splash.png",
+          "image": "assets/racer.png",
           "resizeMode": "contain"
         }
       ]
