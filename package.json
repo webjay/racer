@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/*.test.ts",
     "watchman-clear": "watchman watch-del .; watchman watch-project .",
-    "predeploy": "expo export --platform web"
+    "predeploy": "expo export --platform web",
+    "deploy": "npx eas deploy --prod"
   },
   "dependencies": {
     "@expo-google-fonts/press-start-2p": "0.4.0",
