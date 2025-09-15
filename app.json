@@ -9,7 +9,7 @@
     "splash": {
       "image": "assets/racer.png",
       "resizeMode": "contain",
-      "backgroundColor": "#000000"
+      "backgroundColor": "#2C3E50"
     },
     "ios": {
       "icon": "assets/racer.png",
@@ -21,6 +21,10 @@
     },
     "android": {
       "icon": "assets/racer.png",
+      "adaptiveIcon": {
+        "foregroundImage": "assets/racer.png",
+        "backgroundColor": "#2C3E50"
+      },
       "edgeToEdgeEnabled": true,
       "package": "loveboat.racer8x",
       "permissions": []
