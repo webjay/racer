@@ -1,6 +1,6 @@
 export const ROAD_MARGIN = 28; // grass width on each side
 export const ROAD_STRIPE_GAP = 56; // px between stripes
-export const ROAD_STRIPE_LEN = 28; // stripe height
+export const ROAD_STRIPE_LEN = 40; // stripe height
 
 export const PLAYER_W = 36;
 export const PLAYER_H = 60;

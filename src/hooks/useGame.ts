@@ -18,6 +18,8 @@ import {
   PLAYER_THROTTLE_EXP_RESPONSE_MAX,
   PLAYER_THROTTLE_EXP_RESPONSE_MIN,
   ROAD_MARGIN,
+  ROAD_STRIPE_GAP,
+  ROAD_STRIPE_LEN,
   TOUCH_ZONE_H,
   WORLD_SPEED_ACCEL,
   WORLD_SPEED_MAX,
@@ -64,6 +66,7 @@ export function useGame() {
 
   const cars = useRef<Car[]>([]);
   const worldSpeed = useRef(INITIAL_WORLD_SPEED);
+  const roadStripeOffset = useRef(0);
   const lastTime = useRef<number | null>(null);
   const nextSpawnAt = useRef<number>(0);
   const alive = useRef(true);
@@ -96,6 +99,7 @@ export function useGame() {
   const reset = useCallback(() => {
     cars.current = [];
     worldSpeed.current = INITIAL_WORLD_SPEED;
+    roadStripeOffset.current = 0;
     nextSpawnAt.current = 0;
     alive.current = true;
     timeAlive.current = 0;
@@ -187,6 +191,13 @@ export function useGame() {
         WORLD_SPEED_MAX,
         worldSpeed.current + WORLD_SPEED_ACCEL * dt
       );
+
+      const stripeFactor = 0.6 + prevForwardOffset * 0.8;
+      const stripePeriod = ROAD_STRIPE_GAP + ROAD_STRIPE_LEN;
+      roadStripeOffset.current =
+        (roadStripeOffset.current +
+          worldSpeed.current * stripeFactor * dt) %
+        stripePeriod;
 
       const minY = 10;
       const maxY = Math.max(minY + 10, size.h - PLAYER_H - TOUCH_ZONE_H - 12);
@@ -421,5 +432,6 @@ export function useGame() {
     input,
     reset,
     alive: alive.current,
+    roadStripeOffset: roadStripeOffset.current,
   };
 }

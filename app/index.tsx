@@ -23,6 +23,7 @@ export default function IndexScreen() {
     reset,
     alive,
     road,
+    roadStripeOffset,
   } = useGame();
 
   // Ghosts disabled for now
@@ -115,7 +116,7 @@ export default function IndexScreen() {
       <View style={gameStyles.sun} />
       <View style={gameStyles.grid} />
 
-      <Road height={size.h} time={time} />
+      <Road height={size.h} stripeOffset={roadStripeOffset} />
 
       {cars.current.map((c) => (
         <PixelCar

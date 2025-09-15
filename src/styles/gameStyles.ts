@@ -55,12 +55,12 @@ export const gameStyles = StyleSheet.create({
   centerStripe: {
     position: "absolute",
     left: "50%",
-    marginLeft: -3,
-    width: 6,
+    marginLeft: -4,
+    width: 8,
     height: ROAD_STRIPE_LEN,
     backgroundColor: "#eee",
     opacity: 0.85,
-    borderRadius: 2,
+    borderRadius: 3,
   },
   hud: {
     position: "absolute",

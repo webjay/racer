@@ -1,4 +1,4 @@
-import { memo, useMemo } from "react";
+import { memo } from "react";
 import { View } from "react-native";
 import { gameStyles } from "../styles/gameStyles";
 import {
@@ -9,16 +9,14 @@ import {
 
 type Props = {
   height: number;
-  time: number;
+  stripeOffset: number;
 };
 
-const Road: React.FC<Props> = ({ height, time }) => {
-  const { count, period, scroll } = useMemo(() => {
-    const p = ROAD_STRIPE_GAP + ROAD_STRIPE_LEN;
-    const c = Math.ceil(height / p) + 2;
-    const s = (time * 120) % p;
-    return { count: c, period: p, scroll: s };
-  }, [height, time]);
+const Road: React.FC<Props> = ({ height, stripeOffset }) => {
+  const period = ROAD_STRIPE_GAP + ROAD_STRIPE_LEN;
+  const count = Math.ceil(height / period) + 2;
+  const scrollRaw = stripeOffset % period;
+  const scroll = scrollRaw < 0 ? scrollRaw + period : scrollRaw;
 
   return (
     <>
