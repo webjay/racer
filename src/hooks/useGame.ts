@@ -76,7 +76,6 @@ export function useGame() {
 
   const ghost = useRef<GhostFrame[]>([]);
   const GHOST_ENABLED = false;
-  const ghostIndex = useRef(0);
 
   const placePlayerStart = useCallback((width: number, height: number) => {
     player.current.x = width / 2;
@@ -104,7 +103,6 @@ export function useGame() {
     alive.current = true;
     timeAlive.current = 0;
     ghost.current = [];
-    ghostIndex.current = 0;
     setScore(0);
     setBest((b) => {
       const persisted = storage.get<number>("bestScore");
@@ -376,7 +374,7 @@ export function useGame() {
 
       if (GHOST_ENABLED) {
         ghost.current.push({ t: timeAlive.current, x: player.current.x });
-        if (!passedGhost && ghostIndex.current < ghost.current.length) {
+        if (!passedGhost && ghost.current.length > 0) {
           const prev = storage.get<GhostFrame[]>("ghostFrames") ?? [];
           const prevTotal = prev.length ? prev[prev.length - 1].t : 0;
           if (prevTotal && timeAlive.current > prevTotal) setPassedGhost(true);

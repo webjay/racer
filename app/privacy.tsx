@@ -91,15 +91,4 @@ const styles = StyleSheet.create({
     color: "#E8E8E8",
     lineHeight: 22,
   },
-  footerRow: {
-    marginTop: 8,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-  },
-  disclaimer: {
-    color: "#888",
-    marginTop: 12,
-    fontSize: 12,
-  },
 });

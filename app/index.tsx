@@ -8,6 +8,7 @@ import PauseOverlay from "../src/components/PauseOverlay";
 import { gameStyles } from "../src/styles/gameStyles";
 import { PLAYER_H, TOUCH_ZONE_H } from "../src/lib/constants";
 import { useGame } from "../src/hooks/useGame";
+import { clamp } from "../src/lib/helpers";
 
 export default function IndexScreen() {
   const {
@@ -40,10 +41,8 @@ export default function IndexScreen() {
   const onOverlayPress = useCallback(() => {
     if (!alive) {
       reset();
-      setRunning(true);
-    } else {
-      setRunning(true);
     }
+    setRunning(true);
   }, [alive, reset, setRunning]);
   const onScorePress = useCallback(() => {
     if (running) {
@@ -59,8 +58,6 @@ export default function IndexScreen() {
   }, [alive, reset, running, setRunning]);
 
   const dragOffset = useRef({ x: 0, y: 0, active: false });
-  const clamp = (v: number, a: number, b: number) =>
-    Math.max(a, Math.min(b, v));
 
   const onDragStart = useCallback(
     (pageX: number, pageY: number) => {
@@ -103,7 +100,48 @@ export default function IndexScreen() {
     player.current.touchTargetX = player.current.x;
     player.current.touchThrottleActive = false;
     player.current.touchTargetY = player.current.y;
-  }, []);
+  }, [player]);
+
+  const minY = 10;
+  const fallbackY =
+    size.h > 0
+      ? Math.max(minY, size.h - PLAYER_H - TOUCH_ZONE_H - 12)
+      : player.current.y;
+  const fallbackX = size.w > 0 ? size.w / 2 : player.current.x;
+  const px = player.current.x > 0 ? player.current.x : fallbackX;
+  const py = player.current.y > 0 ? player.current.y : fallbackY;
+
+  const hitScaleX = 2; // horizontal scale relative to car width
+  const aboveScaleY = 0.7; // portion above the car height
+  const belowScaleY = 1.7; // portion below the car height (larger)
+  const hw = player.current.w * hitScaleX;
+  const hitAbove = player.current.h * aboveScaleY;
+  const hitBelow = player.current.h * belowScaleY;
+
+  const touchArea = running ? (
+    <View
+      style={{
+        position: "absolute",
+        left: px - hw / 2,
+        top: py - hitAbove,
+        width: hw,
+        height: hitAbove + hitBelow,
+        backgroundColor: "transparent",
+      }}
+      onTouchStart={(e) => {
+        const t = e.nativeEvent.touches?.[0];
+        if (!t) return;
+        onDragStart(t.pageX, t.pageY);
+      }}
+      onTouchMove={(e) => {
+        const t = e.nativeEvent.touches?.[0];
+        if (!t) return;
+        onDragMove(t.pageX, t.pageY);
+      }}
+      onTouchEnd={onDragEnd}
+      onTouchCancel={onDragEnd}
+    />
+  ) : null;
 
   return (
     <View
@@ -139,70 +177,15 @@ export default function IndexScreen() {
         />
       )}
 
-      {(() => {
-        const fallbackX = size.w > 0 ? size.w / 2 : player.current.x;
-        const minY = 10;
-        const fallbackY =
-          size.h > 0
-            ? Math.max(minY, size.h - PLAYER_H - TOUCH_ZONE_H - 12)
-            : player.current.y;
-        const px = player.current.x > 0 ? player.current.x : fallbackX;
-        const py = player.current.y > 0 ? player.current.y : fallbackY;
-        return (
-          <PixelCar
-            color="#FFD166"
-            x={px}
-            y={py}
-            w={player.current.w}
-            h={player.current.h}
-          />
-        );
-      })()}
+      <PixelCar
+        color="#FFD166"
+        x={px}
+        y={py}
+        w={player.current.w}
+        h={player.current.h}
+      />
 
-      {(() => {
-        if (!running) return null;
-
-        const minY = 10;
-        const fallbackY =
-          size.h > 0
-            ? Math.max(minY, size.h - PLAYER_H - TOUCH_ZONE_H - 12)
-            : player.current.y;
-        const px = player.current.x > 0 ? player.current.x : size.w / 2;
-        const py = player.current.y > 0 ? player.current.y : fallbackY;
-
-        // Asymmetric hitbox: wider and significantly larger below the car
-        const hitScaleX = 2; // horizontal scale relative to car width
-        const aboveScaleY = 0.7; // portion above the car height
-        const belowScaleY = 1.7; // portion below the car height (larger)
-        const hw = player.current.w * hitScaleX;
-        const hitAbove = player.current.h * aboveScaleY;
-        const hitBelow = player.current.h * belowScaleY;
-
-        return (
-          <View
-            style={{
-              position: "absolute",
-              left: px - hw / 2,
-              top: py - hitAbove,
-              width: hw,
-              height: hitAbove + hitBelow,
-              backgroundColor: "transparent",
-            }}
-            onTouchStart={(e) => {
-              const t = e.nativeEvent.touches?.[0];
-              if (!t) return;
-              onDragStart(t.pageX, t.pageY);
-            }}
-            onTouchMove={(e) => {
-              const t = e.nativeEvent.touches?.[0];
-              if (!t) return;
-              onDragMove(t.pageX, t.pageY);
-            }}
-            onTouchEnd={onDragEnd}
-            onTouchCancel={onDragEnd}
-          />
-        );
-      })()}
+      {touchArea}
 
       <Hud score={score} best={best} onPress={onScorePress} />
 
