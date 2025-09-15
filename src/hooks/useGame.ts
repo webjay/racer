@@ -13,6 +13,10 @@ import {
   PLAYER_FORWARD_MAX_BOOST,
   PLAYER_H,
   PLAYER_W,
+  PLAYER_STEERING_EXP_RESPONSE_MAX,
+  PLAYER_STEERING_EXP_RESPONSE_MIN,
+  PLAYER_THROTTLE_EXP_RESPONSE_MAX,
+  PLAYER_THROTTLE_EXP_RESPONSE_MIN,
   ROAD_MARGIN,
   TOUCH_ZONE_H,
   WORLD_SPEED_ACCEL,
@@ -48,6 +52,14 @@ export function useGame() {
     h: PLAYER_H,
     laneSpeed: 260,
     forwardOffset: 0,
+    steering: 0,
+    steeringTarget: 0,
+    throttle: 0,
+    throttleTarget: 0,
+    touchSteeringActive: false,
+    touchThrottleActive: false,
+    touchTargetX: 0,
+    touchTargetY: 0,
   });
 
   const cars = useRef<Car[]>([]);
@@ -70,6 +82,14 @@ export function useGame() {
     player.current.y = maxY;
     const range = Math.max(1, maxY - minY);
     player.current.forwardOffset = 1 - (player.current.y - minY) / range;
+    player.current.steering = 0;
+    player.current.steeringTarget = 0;
+    player.current.throttle = 0;
+    player.current.throttleTarget = 0;
+    player.current.touchTargetX = player.current.x;
+    player.current.touchTargetY = player.current.y;
+    player.current.touchSteeringActive = false;
+    player.current.touchThrottleActive = false;
     placed.current = true;
   }, []);
 
@@ -89,6 +109,14 @@ export function useGame() {
     setPassedGhost(false);
     setRunning(true);
     placed.current = false;
+    player.current.steering = 0;
+    player.current.steeringTarget = 0;
+    player.current.throttle = 0;
+    player.current.throttleTarget = 0;
+    player.current.touchSteeringActive = false;
+    player.current.touchThrottleActive = false;
+    player.current.touchTargetX = player.current.x;
+    player.current.touchTargetY = player.current.y;
     if (size.w > 0 && size.h > 0) placePlayerStart(size.w, size.h);
   }, [size.w, size.h, placePlayerStart]);
 
@@ -162,11 +190,32 @@ export function useGame() {
 
       const minY = 10;
       const maxY = Math.max(minY + 10, size.h - PLAYER_H - TOUCH_ZONE_H - 12);
-      const vDir = (input.current.down ? 1 : 0) - (input.current.up ? 1 : 0);
+      if (player.current.touchThrottleActive) {
+        const targetY = clamp(player.current.touchTargetY, minY, maxY);
+        const desiredOffset =
+          (targetY - player.current.y) / Math.max(8, PLAYER_H * 0.8);
+        player.current.throttleTarget = clamp(desiredOffset, -1, 1);
+      } else {
+        const vDir = (input.current.down ? 1 : 0) - (input.current.up ? 1 : 0);
+        player.current.throttleTarget = vDir;
+      }
+
+      const speedRatio = clamp(worldSpeed.current / WORLD_SPEED_MAX, 0, 1);
+      const throttleResponse =
+        PLAYER_THROTTLE_EXP_RESPONSE_MIN +
+        (1 - speedRatio) *
+          (PLAYER_THROTTLE_EXP_RESPONSE_MAX -
+            PLAYER_THROTTLE_EXP_RESPONSE_MIN);
+      const throttleLerp =
+        1 - Math.exp(-Math.max(0, throttleResponse) * dt);
+      player.current.throttle +=
+        (player.current.throttleTarget - player.current.throttle) * throttleLerp;
+
       if (
         (timeAlive.current < 0.2 || !placed.current) &&
         !input.current.up &&
-        !input.current.down
+        !input.current.down &&
+        !player.current.touchThrottleActive
       ) {
         player.current.y = maxY;
       } else {
@@ -178,7 +227,7 @@ export function useGame() {
         );
         const forwardSpeed = PLAYER_FORWARD_SPEED * forwardSpeedMultiplier;
         player.current.y = clamp(
-          player.current.y + vDir * forwardSpeed * dt,
+          player.current.y + player.current.throttle * forwardSpeed * dt,
           minY,
           maxY
         );
@@ -187,13 +236,44 @@ export function useGame() {
       player.current.forwardOffset = 1 - (player.current.y - minY) / range;
 
       if (road.width > 0) {
-        const dir =
-          (input.current.right ? 1 : 0) - (input.current.left ? 1 : 0);
-        player.current.x += dir * player.current.laneSpeed * dt;
         const minX = road.left + player.current.w / 2 - 6;
         const maxX = road.right - player.current.w / 2 + 6;
+        const keyboardDir =
+          (input.current.right ? 1 : 0) - (input.current.left ? 1 : 0);
+
+        if (player.current.touchSteeringActive) {
+          const targetX = clamp(player.current.touchTargetX, minX, maxX);
+          const diff = targetX - player.current.x;
+          const steerScale = Math.max(8, player.current.w * 0.6);
+          player.current.steeringTarget = clamp(diff / steerScale, -1, 1);
+        } else if (keyboardDir !== 0) {
+          player.current.steeringTarget = keyboardDir;
+        } else {
+          player.current.steeringTarget = 0;
+        }
+
+        const speedRatio = clamp(worldSpeed.current / WORLD_SPEED_MAX, 0, 1);
+        const response =
+          PLAYER_STEERING_EXP_RESPONSE_MIN +
+          (1 - speedRatio) *
+            (PLAYER_STEERING_EXP_RESPONSE_MAX -
+              PLAYER_STEERING_EXP_RESPONSE_MIN);
+        const lerpFactor = 1 - Math.exp(-Math.max(0, response) * dt);
+        player.current.steering +=
+          (player.current.steeringTarget - player.current.steering) * lerpFactor;
+
+        player.current.x +=
+          player.current.steering * player.current.laneSpeed * dt;
+
         if (player.current.x < minX || player.current.x > maxX) doCrash();
         player.current.x = clamp(player.current.x, minX, maxX);
+
+        if (!player.current.touchSteeringActive) {
+          player.current.touchTargetX = player.current.x;
+        }
+        if (!player.current.touchThrottleActive) {
+          player.current.touchTargetY = player.current.y;
+        }
       }
 
       if (nextSpawnAt.current <= 0) {

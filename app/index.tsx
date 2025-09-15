@@ -70,6 +70,10 @@ export default function IndexScreen() {
       dragOffset.current.x = px - pageX;
       dragOffset.current.y = py - pageY;
       dragOffset.current.active = true;
+      player.current.touchSteeringActive = true;
+      player.current.touchTargetX = px;
+      player.current.touchThrottleActive = true;
+      player.current.touchTargetY = py;
     },
     [player, size.h, size.w]
   );
@@ -84,14 +88,20 @@ export default function IndexScreen() {
 
       const nextX = clamp(pageX + dragOffset.current.x, minX, maxX);
       const nextY = clamp(pageY + dragOffset.current.y, minY, maxY);
-      player.current.x = nextX;
-      player.current.y = nextY;
+      player.current.touchSteeringActive = true;
+      player.current.touchTargetX = nextX;
+      player.current.touchThrottleActive = true;
+      player.current.touchTargetY = nextY;
     },
     [player, road.left, road.right, size.h]
   );
 
   const onDragEnd = useCallback(() => {
     dragOffset.current.active = false;
+    player.current.touchSteeringActive = false;
+    player.current.touchTargetX = player.current.x;
+    player.current.touchThrottleActive = false;
+    player.current.touchTargetY = player.current.y;
   }, []);
 
   return (
