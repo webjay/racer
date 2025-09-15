@@ -1,18 +1,27 @@
 import React, { memo } from "react";
-import { Text } from "react-native";
+import { Text, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { gameStyles } from "../styles/gameStyles";
 
 type Props = {
   score: number;
   best: number;
+  onPress?: () => void;
 };
 
-const Hud: React.FC<Props> = ({ score, best }) => {
+const Hud: React.FC<Props> = ({ score, best, onPress }) => {
   return (
-    <SafeAreaView style={gameStyles.hud} pointerEvents="none">
-      <Text style={gameStyles.hudScore}>Score {score}</Text>
-      <Text style={gameStyles.hudScore}>Best {best}</Text>
+    <SafeAreaView style={gameStyles.hud} pointerEvents="box-none">
+      <Pressable
+        onPress={onPress}
+        disabled={!onPress}
+        hitSlop={8}
+        accessibilityRole={onPress ? "button" : undefined}
+        accessibilityLabel={onPress ? "Pause or resume game" : undefined}
+      >
+        <Text style={gameStyles.hudScore}>Score {score}</Text>
+        <Text style={gameStyles.hudScore}>Best {best}</Text>
+      </Pressable>
     </SafeAreaView>
   );
 };

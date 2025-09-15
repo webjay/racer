@@ -1,12 +1,10 @@
 import { useCallback, useMemo, useRef } from "react";
-import { View, StyleSheet } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { View } from "react-native";
 import PixelCar from "../src/components/PixelF1";
 import GhostCar from "../src/components/GhostCar";
 import Road from "../src/components/Road";
 import Hud from "../src/components/Hud";
 import PauseOverlay from "../src/components/PauseOverlay";
-import PauseButton from "../src/components/PauseButton";
 import { gameStyles } from "../src/styles/gameStyles";
 import { PLAYER_H, TOUCH_ZONE_H } from "../src/lib/constants";
 import { useGame } from "../src/hooks/useGame";
@@ -46,7 +44,18 @@ export default function IndexScreen() {
       setRunning(true);
     }
   }, [alive, reset, setRunning]);
-  const onTogglePause = useCallback(() => setRunning((r) => !r), [setRunning]);
+  const onScorePress = useCallback(() => {
+    if (running) {
+      setRunning(false);
+      return;
+    }
+
+    if (!alive) {
+      reset();
+    }
+
+    setRunning(true);
+  }, [alive, reset, running, setRunning]);
 
   const dragOffset = useRef({ x: 0, y: 0, active: false });
   const clamp = (v: number, a: number, b: number) =>
@@ -184,11 +193,7 @@ export default function IndexScreen() {
         );
       })()}
 
-      <Hud score={score} best={best} />
-
-      <SafeAreaView style={styles.controls} pointerEvents="box-none">
-        <PauseButton running={running} onToggle={onTogglePause} />
-      </SafeAreaView>
+      <Hud score={score} best={best} onPress={onScorePress} />
 
       <PauseOverlay
         visible={showOverlay}
@@ -199,14 +204,3 @@ export default function IndexScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  controls: {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    paddingTop: 8,
-    paddingRight: 8,
-    flexDirection: "row",
-  },
-});
