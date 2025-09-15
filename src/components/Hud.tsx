@@ -1,4 +1,5 @@
-import React, { memo } from "react";
+import { memo } from "react";
+import type { FC } from "react";
 import { Text, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { gameStyles } from "../styles/gameStyles";
@@ -9,7 +10,7 @@ type Props = {
   onPress?: () => void;
 };
 
-const Hud: React.FC<Props> = ({ score, best, onPress }) => {
+const Hud: FC<Props> = ({ score, best, onPress }) => {
   return (
     <SafeAreaView style={gameStyles.hud} pointerEvents="box-none">
       <Pressable

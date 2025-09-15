@@ -1,3 +1,4 @@
+import type { FC } from "react";
 import { memo } from "react";
 import { View } from "react-native";
 import { gameStyles } from "../styles/gameStyles";
@@ -12,7 +13,7 @@ type Props = {
   stripeOffset: number;
 };
 
-const Road: React.FC<Props> = ({ height, stripeOffset }) => {
+const Road: FC<Props> = ({ height, stripeOffset }) => {
   const period = ROAD_STRIPE_GAP + ROAD_STRIPE_LEN;
   const count = Math.ceil(height / period) + 2;
   const scrollRaw = stripeOffset % period;
