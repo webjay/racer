@@ -7,7 +7,10 @@ import {
   OBSTACLE_SPAWN_MAX_MS,
   OBSTACLE_SPAWN_MIN_MS,
   OBSTACLE_W,
+  OBSTACLE_SPAWN_FORWARD_FACTOR,
   PLAYER_FORWARD_SPEED,
+  PLAYER_FORWARD_BASE_MULT,
+  PLAYER_FORWARD_MAX_BOOST,
   PLAYER_H,
   PLAYER_W,
   ROAD_MARGIN,
@@ -151,6 +154,7 @@ export function useGame() {
       if (road.width <= 0) return;
       timeAlive.current += dt;
 
+      const prevForwardOffset = player.current.forwardOffset;
       worldSpeed.current = Math.min(
         WORLD_SPEED_MAX,
         worldSpeed.current + WORLD_SPEED_ACCEL * dt
@@ -166,8 +170,15 @@ export function useGame() {
       ) {
         player.current.y = maxY;
       } else {
+        const forwardSpeedMultiplier = clamp(
+          PLAYER_FORWARD_BASE_MULT +
+            prevForwardOffset * PLAYER_FORWARD_MAX_BOOST,
+          0.6,
+          2
+        );
+        const forwardSpeed = PLAYER_FORWARD_SPEED * forwardSpeedMultiplier;
         player.current.y = clamp(
-          player.current.y + vDir * PLAYER_FORWARD_SPEED * dt,
+          player.current.y + vDir * forwardSpeed * dt,
           minY,
           maxY
         );
@@ -201,10 +212,15 @@ export function useGame() {
           vx: 0,
           scored: false,
         });
-        nextSpawnAt.current =
-          (OBSTACLE_SPAWN_MIN_MS +
-            Math.random() * (OBSTACLE_SPAWN_MAX_MS - OBSTACLE_SPAWN_MIN_MS)) /
-          1000;
+        const baseSpawnMs =
+          OBSTACLE_SPAWN_MIN_MS +
+          Math.random() * (OBSTACLE_SPAWN_MAX_MS - OBSTACLE_SPAWN_MIN_MS);
+        const spawnForwardScale = clamp(
+          1 - player.current.forwardOffset * OBSTACLE_SPAWN_FORWARD_FACTOR,
+          0.35,
+          1
+        );
+        nextSpawnAt.current = (baseSpawnMs * spawnForwardScale) / 1000;
       } else nextSpawnAt.current -= dt;
 
       const minXCar = road.left + OBSTACLE_W / 2;
